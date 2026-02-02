@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Die Lobby – Rückmeldung</title>
+  <style>
+    body{
+      margin:0;min-height:100vh;display:grid;place-items:center;
+      background:#0b1220;color:#e9eefc;font-family:system-ui,Segoe UI,Roboto,Arial,sans-serif
+    }
+    .card{
+      width:100%;max-width:520px;padding:22px;
+      background:#121b2e;border-radius:16px;border:1px solid #2b3a6a
+    }
+    h1{margin:0 0 16px;font-size:22px}
+    label{display:block;margin:12px 0 6px;color:#a9b4d6;font-size:13px}
+    input{
+      width:100%;padding:10px;border-radius:10px;
+      border:1px solid #2b3a6a;background:#0c1426;color:#e9eefc
+    }
+    .row{display:grid;grid-template-columns:1fr auto;gap:8px}
+    .domain{
+      padding:10px;border-radius:10px;
+      background:#0c1426;border:1px solid #2b3a6a;color:#a9b4d6
+    }
+    .btns{display:flex;gap:10px;margin-top:18px}
+    button{
+      flex:1;padding:10px;border-radius:10px;
+      border:1px solid #2b3a6a;background:#1a2547;color:#e9eefc;cursor:pointer
+    }
+    button.primary{background:#3b5cff}
+    .error{margin-top:12px;color:#ff9c9c}
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1 id="title"></h1>
+
+  <label>Name (HR / Ansprechpartner)</label>
+  <input id="name" placeholder="z. B. Max Mustermann">
+
+  <label>E-Mail</label>
+  <div class="row">
+    <input id="emailLocal" placeholder="z. B. hr">
+    <div class="domain" id="domain"></div>
+  </div>
+
+  <div class="btns">
+    <button class="primary" onclick="sendMail('ZUSAGE')">Zusage</button>
+    <button onclick="sendMail('ABSAGE')">Absage</button>
+  </div>
+
+  <div class="error" id="error"></div>
+</div>
+
+<script>
+  /* ================== VARIABLEN ================== */
+  const CONFIG = {
+    companyName: "Die Lobby",
+    companyCity: "Regensburg",
+    companyEmailDomain: "@die-lobby.de",
+
+    recipientName: "Bartek",
+    recipientEmail: "b.sokol@outlook.de",
+
+    subjectPrefix: "Rückmeldung Bewerbung",
+
+    textZusage:
+`(Vielen Dank, dass Sie diese Auswahl treffen.)
+
+vielen Dank für Ihre Rückmeldung und Ihr Interesse.
+Gerne sagen wir den Termin zu und freuen uns darauf, Sie persönlich kennenzulernen.
+Wir melden uns zeitnah zur weiteren Terminabstimmung.`,
+
+    textAbsage:
+`vielen Dank für Ihre Bewerbung und Ihr Interesse an unserem Unternehmen.
+
+Leider können wir Ihnen aktuell keinen Ausbildungsplatz anbieten.
+Wir wünschen Ihnen für Ihren weiteren Weg alles Gute.`
+  };
+  /* =============================================== */
+
+  document.getElementById("title").innerText =
+    `${CONFIG.companyName} – Rückmeldung`;
+
+  document.getElementById("domain").innerText =
+    CONFIG.companyEmailDomain;
+
+  function sendMail(type){
+    const name = document.getElementById("name").value.trim();
+    const local = document.getElementById("emailLocal").value.trim();
+    const error = document.getElementById("error");
+
+    error.innerText = "";
+
+    if(!name) return error.innerText = "Bitte Name eintragen.";
+    if(!local) return error.innerText = "Bitte E-Mail eintragen.";
+    if(local.includes("@") || local.includes(" "))
+      return error.innerText = "Bitte nur den Teil vor dem @ eingeben.";
+
+    const senderMail = local + CONFIG.companyEmailDomain;
+    const bodyText = (type === "ZUSAGE") ? CONFIG.textZusage : CONFIG.textAbsage;
+
+    const body =
+`Hallo ${CONFIG.recipientName},
+
+${bodyText}
+
+Mit freundlichen Grüßen
+${name}
+${CONFIG.companyName}
+${senderMail}`;
+
+    const subject = `${CONFIG.subjectPrefix} – ${type}`;
+
+    window.location.href =
+      `mailto:${CONFIG.recipientEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+</script>
+
+</body>
+</html>
